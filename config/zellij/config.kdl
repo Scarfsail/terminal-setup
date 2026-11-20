@@ -3,6 +3,20 @@
 //
 
 keybinds clear-defaults=true {
+    shared_among "normal" "locked" { // zellij-agents
+        bind "Ctrl Alt 1" { MessagePlugin { name "zam_jump"; payload "1"; }; } // zellij-agents
+        bind "Ctrl Alt 2" { MessagePlugin { name "zam_jump"; payload "2"; }; } // zellij-agents
+        bind "Ctrl Alt 3" { MessagePlugin { name "zam_jump"; payload "3"; }; } // zellij-agents
+        bind "Ctrl Alt 4" { MessagePlugin { name "zam_jump"; payload "4"; }; } // zellij-agents
+        bind "Ctrl Alt 5" { MessagePlugin { name "zam_jump"; payload "5"; }; } // zellij-agents
+        bind "Ctrl Alt 6" { MessagePlugin { name "zam_jump"; payload "6"; }; } // zellij-agents
+        bind "Ctrl Alt 7" { MessagePlugin { name "zam_jump"; payload "7"; }; } // zellij-agents
+        bind "Ctrl Alt 8" { MessagePlugin { name "zam_jump"; payload "8"; }; } // zellij-agents
+        bind "Ctrl Alt 9" { MessagePlugin { name "zam_jump"; payload "9"; }; } // zellij-agents
+        bind "Ctrl Alt 0" { MessagePlugin { name "zam_jump"; payload "panel"; }; } // zellij-agents
+        bind "Ctrl Alt left" { MessagePlugin { name "zam_jump"; payload "left"; }; } // zellij-agents
+        bind "Ctrl Alt right" { MessagePlugin { name "zam_jump"; payload "right"; }; } // zellij-agents
+    } // zellij-agents
     locked {
         bind "Ctrl Alt g" { SwitchToMode "normal"; }
     }
@@ -708,3 +722,15 @@ show_startup_tips false
 //   - "off" (do not forward notifications to the host terminal)
 // 
 // host_notification_protocol "auto"
+
+default_layout "agents" // zellij-agents
+nested_session_handling "descend"
+ui {
+    pane_frames {
+        hide_session_name true
+    }
+}
+web_server false
+web_server_ip "0.0.0.0"
+dangerously_allow_web_serving_without_a_certificate true
+web_sharing "on"
