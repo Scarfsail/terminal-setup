@@ -43,9 +43,10 @@ This repository keeps the Zellij *install* intentionally small:
 
 ## Config (repo-managed)
 
-The reviewed machine has a customized config (custom keybinds with
-`clear-defaults=true`). It is version-controlled here and **symlinked** into
-place, so edits in either location apply:
+The config uses zellij's built-in `default` keybinding preset, changing only the
+leader keys (`primary="Ctrl Alt"`, `secondary="Alt Shift"`) and adding the
+zellij-agents `Ctrl Alt` digit/arrow jumps. It is version-controlled here and
+**symlinked** into place, so edits in either location apply:
 
 ```bash
 mkdir -p ~/.config/zellij
