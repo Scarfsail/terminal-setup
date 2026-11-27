@@ -432,7 +432,7 @@ show_startup_tips false
 // 
 // host_notification_protocol "auto"
 
-default_layout "agents" // zellij-agents
+default_layout "default"
 nested_session_handling "descend"
 ui {
     pane_frames {
