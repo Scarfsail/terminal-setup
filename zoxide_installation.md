@@ -6,20 +6,46 @@ Official pages:
 
 `zoxide` is a smarter `cd` command that tracks your most-visited directories and lets you jump to them with a short fuzzy abbreviation instead of a full path.
 
-## Install via apt
+## Install from the official release
+
+Do **not** use the Debian/Ubuntu `apt` package: on Debian 12 it is zoxide 0.4.3 from 2020 and lacks `z` Tab completion, `zoxide edit`, the doctor checks, and the improved `zi` picker. Install the upstream static binary into `~/.local/bin` instead. Re-running the same block later updates zoxide to the latest release.
 
 ```bash
-if command -v zoxide >/dev/null 2>&1; then
-  echo "zoxide already installed: $(zoxide --version)"
-else
-  sudo apt update && sudo apt install -y zoxide
+set -e
+
+case "$(uname -m)" in
+  x86_64) target="x86_64-unknown-linux-musl" ;;
+  aarch64|arm64) target="aarch64-unknown-linux-musl" ;;
+  armv7l) target="armv7-unknown-linux-musleabihf" ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+# Remove the outdated distro package if present, so it can't shadow the new binary.
+if dpkg -s zoxide >/dev/null 2>&1; then
+  sudo apt remove -y zoxide
 fi
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+tag="$(curl -fsSL https://api.github.com/repos/ajeetdsouza/zoxide/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1)"
+asset="zoxide-${tag#v}-${target}.tar.gz"
+curl -fL "https://github.com/ajeetdsouza/zoxide/releases/download/${tag}/${asset}" -o "$tmpdir/$asset"
+tar -xzf "$tmpdir/$asset" -C "$tmpdir"
+
+install -d "$HOME/.local/bin" "$HOME/.local/share/man/man1"
+install -m 0755 "$tmpdir/zoxide" "$HOME/.local/bin/zoxide"
+install -m 0644 "$tmpdir"/man/man1/*.1 "$HOME/.local/share/man/man1/"
+
+hash -r
+zoxide --version
 ```
 
-> The apt package may lag behind upstream. For the latest version install via the official installer instead:
-> ```bash
-> curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
-> ```
+`~/.local/bin` must be on `PATH`, as for the other tools in this repo that install there (zellij, fzf, starship). An existing database in `~/.local/share/zoxide/db.zo` from an older version is picked up automatically. Back it up first if you want to be safe:
+
+```bash
+cp ~/.local/share/zoxide/db.zo ~/.local/share/zoxide/db.zo.bak
+```
 
 ## Shell integration
 
@@ -44,10 +70,11 @@ zi             # open an interactive fzf picker over your history
 
 ## Interactive picker (`zi`)
 
-`zi` opens an [fzf](fzf_installation.md)-powered picker over your directory history. Requires `fzf` to be installed.
+`zi` opens an [fzf](fzf_installation.md)-powered picker over your directory history. Requires `fzf` 0.51 or newer.
 
 ```zsh
 zi             # pick a directory interactively
+z foo<Space><Tab>   # same picker, filtered by "foo", from Tab completion
 ```
 
 ## How ranking works
@@ -60,6 +87,7 @@ zoxide scores directories based on **frecency** (frequency × recency). The more
 zoxide query foo        # show what z foo would jump to, without jumping
 zoxide query -l foo     # list all matches ranked
 zoxide remove /path     # remove a directory from the database
+zoxide edit             # interactively raise/lower/delete entries
 ```
 
 ## Verify
